@@ -1,0 +1,199 @@
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  font-family: "Segoe UI", Arial, sans-serif;
+  background: #101218;
+  color: #f2f2f2;
+  padding: 30px 16px;
+}
+
+header {
+  text-align: center;
+  margin-bottom: 24px;
+}
+
+header h1 {
+  font-size: 2.4rem;
+  margin-bottom: 6px;
+}
+
+header p {
+  color: #a5a9b5;
+}
+
+/* Filter buttons */
+.filters {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-bottom: 28px;
+}
+
+.filter-btn {
+  padding: 9px 22px;
+  border: 1px solid #4f8cff;
+  border-radius: 30px;
+  background: transparent;
+  color: #f2f2f2;
+  cursor: pointer;
+  transition: background 0.3s, transform 0.2s;
+}
+
+.filter-btn:hover {
+  transform: translateY(-2px);
+}
+
+.filter-btn.active,
+.filter-btn:hover {
+  background: #4f8cff;
+}
+
+/* Gallery grid */
+.gallery {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 18px;
+  max-width: 1100px;
+  margin: 0 auto;
+}
+
+.item {
+  position: relative;
+  overflow: hidden;
+  border-radius: 14px;
+  cursor: pointer;
+  aspect-ratio: 4 / 3;
+  background: #1c1f29;
+  animation: fadeIn 0.5s ease;
+}
+
+.item.hide {
+  display: none;
+}
+
+.item img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  transition: transform 0.4s ease, filter 0.4s ease;
+}
+
+.item figcaption {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  padding: 30px 14px 12px;
+  background: linear-gradient(transparent, rgba(0, 0, 0, 0.85));
+  font-weight: 600;
+  opacity: 0;
+  transform: translateY(100%);
+  transition: opacity 0.35s, transform 0.35s;
+}
+
+/* Hover effects */
+.item:hover img,
+.item:focus-visible img {
+  transform: scale(1.1);
+  filter: brightness(1.1);
+}
+
+.item:hover figcaption,
+.item:focus-visible figcaption {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+/* Lightbox */
+.lightbox {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.93);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 0.3s, visibility 0.3s;
+  z-index: 100;
+}
+
+.lightbox.open {
+  opacity: 1;
+  visibility: visible;
+}
+
+.lightbox-content {
+  text-align: center;
+  max-width: 80%;
+}
+
+.lightbox-img {
+  max-width: 100%;
+  max-height: 75vh;
+  border-radius: 10px;
+  transition: opacity 0.25s;
+}
+
+.lightbox-img.fade {
+  opacity: 0;
+}
+
+.lightbox-caption {
+  margin-top: 12px;
+  font-size: 1.2rem;
+}
+
+.lightbox-counter {
+  color: #a5a9b5;
+  margin-top: 4px;
+}
+
+.lightbox button {
+  position: absolute;
+  background: rgba(255, 255, 255, 0.12);
+  color: #fff;
+  border: none;
+  border-radius: 50%;
+  width: 48px;
+  height: 48px;
+  font-size: 1.4rem;
+  cursor: pointer;
+  transition: background 0.3s;
+}
+
+.lightbox button:hover {
+  background: #4f8cff;
+}
+
+.close { top: 20px; right: 20px; }
+.prev  { left: 20px; }
+.next  { right: 20px; }
+
+@keyframes fadeIn {
+  from { opacity: 0; transform: scale(0.92); }
+  to   { opacity: 1; transform: scale(1); }
+}
+
+/* Tablet */
+@media (max-width: 850px) {
+  .gallery { grid-template-columns: repeat(2, 1fr); }
+}
+
+/* Mobile */
+@media (max-width: 520px) {
+  header h1 { font-size: 1.8rem; }
+  .gallery { grid-template-columns: 1fr; }
+  .item figcaption { opacity: 1; transform: translateY(0); }
+  .lightbox-content { max-width: 94%; }
+  .prev, .next { bottom: 24px; }
+}
+lightbox { top: 0; left: 0; right: 0; bottom: 0; }
+.item { height: 240px; }
+.filter-btn { margin: 0 5px; }

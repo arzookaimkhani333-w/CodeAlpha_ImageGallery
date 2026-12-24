@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Image Gallery | CodeAlpha</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      font-family: "Segoe UI", Arial, sans-serif;
+      color: #f2f2f2;
+      min-height: 100vh;
+      padding: 40px 16px 60px;
+      background: #0d0f16;
+      background-image:
+        radial-gradient(circle at 15% 0%, rgba(79,140,255,0.22), transparent 45%),
+        radial-gradient(circle at 90% 10%, rgba(176,92,255,0.18), transparent 40%);
+      background-repeat: no-repeat;
+    }
+
+    header { text-align: center; margin-bottom: 26px; }
+    header h1 {
+      font-size: 2.8rem;
+      letter-spacing: 1px;
+      background: linear-gradient(90deg, #6aa5ff, #c27bff);
+      -webkit-background-clip: text;
+      background-clip: text;
+      -webkit-text-fill-color: transparent;
+      color: transparent;
+    }
+    header p { color: #9aa0b4; margin-top: 8px; }
+
+    .filters {
+      display: flex; justify-content: center; flex-wrap: wrap;
+      gap: 10px; margin-bottom: 32px;
+    }
+    .filter-btn {
+      padding: 10px 24px;
+      border: 1px solid rgba(255,255,255,0.15);
+      border-radius: 30px;
+      background: rgba(255,255,255,0.06);
+      color: #f2f2f2;
+      font-size: 0.95rem;
+      cursor: pointer;
+      transition: background 0.3s, transform 0.2s, box-shadow 0.3s;
+    }
+    .filter-btn:hover { transform: translateY(-2px); background: rgba(255,255,255,0.14); }
+    .filter-btn.active {
+      background: linear-gradient(90deg, #4f8cff, #a45bff);
+      border-color: transparent;
+      box-shadow: 0 6px 20px rgba(79,140,255,0.4);
+    }
+    .filter-btn .count { opacity: 0.7; margin-left: 6px; font-size: 0.8rem; }
+
+    .gallery {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 20px;
+      max-width: 1100px;
+      margin: 0 auto;
+    }
+
+    .item {
+      position: relative;
+      overflow: hidden;
+      border-radius: 16px;
+      height: 260px;
+      cursor: pointer;
+      background: #1a1d29;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.35);
+      animation: pop 0.5s ease both;
+      transition: transform 0.35s, box-shadow 0.35s;
+    }
+    .item.hide { display: none; }
+    .item:hover, .item:focus { transform: translateY(-6px); box-shadow: 0 16px 36px rgba(79,140,255,0.3); outline: none; }
+
+    .item img {
+      width: 100%; height: 100%;
+      object-fit: cover; display: block;
+      transition: transform 0.5s ease;
+    }
+    .item:hover img, .item:focus img { transform: scale(1.12); }
+
+    .item figcaption {
+      position: absolute; left: 0; right: 0; bottom: 0;
+      padding: 40px 16px 14px;
+      background: linear-gradient(transparent, rgba(0,0,0,0.88));
+      display: flex; justify-content: space-between; align-items: flex-end;
+      opacity: 0; transform: translateY(20px);
+      transition: opacity 0.35s, transform 0.35s;
+    }
+    .item:hover figcaption, .item:focus figcaption { opacity: 1; transform: translateY(0); }
+    .name { font-weight: 600; font-size: 1.05rem; }
+    .tag {
+      order: 2; font-size: 0.72rem; text-transform: uppercase; letter-spacing: 1px;
+      padding: 4px 10px; border-radius: 20px; background: rgba(79,140,255,0.85);
+    }
+
+    /* Lightbox */
+    .lightbox {
+      position: fixed; top: 0; left: 0; right: 0; bottom: 0;
+      background: rgba(5,6,10,0.94);
+      display: flex; align-items: center; justify-content: center;
+      opacity: 0; visibility: hidden;
+      transition: opacity 0.3s, visibility 0.3s;
+      z-index: 100;
+    }
+    .lightbox.open { opacity: 1; visibility: visible; }
+    .lightbox-content { text-align: center; max-width: 80%; }
+    .lightbox-img {
+      max-width: 100%; max-height: 74vh;
+      border-radius: 12px;
+      box-shadow: 0 20px 60px rgba(0,0,0,0.6);
+      transition: opacity 0.25s, transform 0.25s;
+    }
+    .lightbox-img.fade { opacity: 0; transform: scale(0.96); }
+    .lightbox-caption { margin-top: 14px; font-size: 1.25rem; font-weight: 600; }
+    .lightbox-counter { color: #9aa0b4; margin-top: 4px; }
+
+    .lightbox button {
+      position: absolute;
+      width: 50px; height: 50px; border-radius: 50%;
+      border: 1px solid rgba(255,255,255,0.2);
+      background: rgba(255,255,255,0.1);
+      color: #fff; font-size: 1.4rem; cursor: pointer;
+      transition: background 0.3s, transform 0.2s;
+    }
+    .lightbox button:hover { background: #4f8cff; transform: scale(1.1); }
+    .close { top: 20px; right: 20px; }
+    .prev { left: 20px; }
+    .next { right: 20px; }
+
+    .empty { text-align: center; color: #9aa0b4; padding: 40px 0; display: none; }
+
+    @keyframes pop {
+      from { opacity: 0; transform: scale(0.9); }
+      to   { opacity: 1; transform: scale(1); }
+    }
+
+    @media (max-width: 850px) {
+      .gallery { grid-template-columns: repeat(2, 1fr); }
+    }
+    @media (max-width: 520px) {
+      header h1 { font-size: 2rem; }
+      .gallery { grid-template-columns: 1fr; }
+      .item { height: 230px; }
+      .item figcaption { opacity: 1; transform: translateY(0); }
+      .lightbox-content { max-width: 94%; }
+      .prev, .next { top: auto; bottom: 24px; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Image Gallery</h1>
+  </header>
+
+  <nav class="filters" aria-label="Image categories">
+    <button class="filter-btn active" data-filter="all">All</button>
+    <button class="filter-btn" data-filter="nature">Nature</button>
+    <button class="filter-btn" data-filter="city">City</button>
+    <button class="filter-btn" data-filter="animals">Animals</button>
+  </nav>
+
+  <main class="gallery">
+    <figure class="item" data-category="nature" tabindex="0"><img src="images/photo1.jpg" alt="Nature 1"><figcaption><span class="tag">Nature</span><span class="name">Nature 1</span></figcaption></figure>
+    <figure class="item" data-category="city" tabindex="0"><img src="images/photo2.jpg" alt="City 1"><figcaption><span class="tag">City</span><span class="name">City 1</span></figcaption></figure>
+    <figure class="item" data-category="animals" tabindex="0"><img src="images/photo3.jpg" alt="Animals 1"><figcaption><span class="tag">Animals</span><span class="name">Animals 1</span></figcaption></figure>
+    <figure class="item" data-category="nature" tabindex="0"><img src="images/photo4.jpg" alt="Nature 2"><figcaption><span class="tag">Nature</span><span class="name">Nature 2</span></figcaption></figure>
+    <figure class="item" data-category="city" tabindex="0"><img src="images/photo5.jpg" alt="City 2"><figcaption><span class="tag">City</span><span class="name">City 2</span></figcaption></figure>
+    <figure class="item" data-category="animals" tabindex="0"><img src="images/photo6.jpg" alt="Animals 2"><figcaption><span class="tag">Animals</span><span class="name">Animals 2</span></figcaption></figure>
+    <figure class="item" data-category="nature" tabindex="0"><img src="images/photo7.jpg" alt="Nature 3"><figcaption><span class="tag">Nature</span><span class="name">Nature 3</span></figcaption></figure>
+    <figure class="item" data-category="city" tabindex="0"><img src="images/photo8.jpg" alt="City 3"><figcaption><span class="tag">City</span><span class="name">City 3</span></figcaption></figure>
+    <figure class="item" data-category="animals" tabindex="0"><img src="images/photo9.jpg" alt="Animals 3"><figcaption><span class="tag">Animals</span><span class="name">Animals 3</span></figcaption></figure>
+    <figure class="item" data-category="city" tabindex="0"><img src="images/photo10.jpg" alt="City 4"><figcaption><span class="tag">City</span><span class="name">City 4</span></figcaption></figure>
+    <figure class="item" data-category="city" tabindex="0"><img src="images/photo11.jpg" alt="City 5"><figcaption><span class="tag">City</span><span class="name">City 5</span></figcaption></figure>
+    <figure class="item" data-category="city" tabindex="0"><img src="images/photo12.jpg" alt="City 6"><figcaption><span class="tag">City</span><span class="name">City 6</span></figcaption></figure>
+    <figure class="item" data-category="nature" tabindex="0"><img src="images/photo13.jpg" alt="Nature 4"><figcaption><span class="tag">Nature</span><span class="name">Nature 4</span></figcaption></figure>
+    <figure class="item" data-category="nature" tabindex="0"><img src="images/photo14.jpg" alt="Nature 5"><figcaption><span class="tag">Nature</span><span class="name">Nature 5</span></figcaption></figure>
+    <figure class="item" data-category="nature" tabindex="0"><img src="images/photo15.jpg" alt="Nature 6"><figcaption><span class="tag">Nature</span><span class="name">Nature 6</span></figcaption></figure>
+    <figure class="item" data-category="animals" tabindex="0"><img src="images/photo16.jpg" alt="Animals 4"><figcaption><span class="tag">Animals</span><span class="name">Animals 4</span></figcaption></figure>
+    <figure class="item" data-category="animals" tabindex="0"><img src="images/photo17.jpg" alt="Animals 5"><figcaption><span class="tag">Animals</span><span class="name">Animals 5</span></figcaption></figure>
+    <figure class="item" data-category="animals" tabindex="0"><img src="images/photo18.jpg" alt="Animals 6"><figcaption><span class="tag">Animals</span><span class="name">Animals 6</span></figcaption></figure>
+  </main>
+  <p class="empty" id="empty">Is category me abhi koi photo nahi hai.</p>
+
+  <div class="lightbox" role="dialog" aria-modal="true" aria-label="Image viewer">
+    <button class="close" aria-label="Close">&times;</button>
+    <button class="prev" aria-label="Previous image">&#10094;</button>
+    <div class="lightbox-content">
+      <img class="lightbox-img" alt="">
+      <p class="lightbox-caption"></p>
+      <p class="lightbox-counter"></p>
+    </div>
+    <button class="next" aria-label="Next image">&#10095;</button>
+  </div>
+
+  <script>
+    var items = Array.prototype.slice.call(document.querySelectorAll(".item"));
+    var filterButtons = Array.prototype.slice.call(document.querySelectorAll(".filter-btn"));
+    var lightbox = document.querySelector(".lightbox");
+    var lightboxImg = document.querySelector(".lightbox-img");
+    var caption = document.querySelector(".lightbox-caption");
+    var counter = document.querySelector(".lightbox-counter");
+    var emptyMsg = document.getElementById("empty");
+    var currentFilter = "all";
+    var visibleItems = items.slice();
+    var currentIndex = 0;
+
+    function refresh() {
+      visibleItems = [];
+      items.forEach(function (item) {
+        var match = currentFilter === "all" || item.getAttribute("data-category") === currentFilter;
+        if (match) { item.classList.remove("hide"); visibleItems.push(item); }
+        else { item.classList.add("hide"); }
+      });
+      emptyMsg.style.display = visibleItems.length ? "none" : "block";
+
+    }
+
+    filterButtons.forEach(function (button) {
+      button.addEventListener("click", function () {
+        filterButtons.forEach(function (b) { b.classList.remove("active"); });
+        button.classList.add("active");
+        currentFilter = button.getAttribute("data-filter");
+        refresh();
+      });
+    });
+
+    function showImage() {
+      var item = visibleItems[currentIndex];
+      var img = item.querySelector("img");
+      lightboxImg.src = img.src;
+      lightboxImg.alt = img.alt;
+      caption.textContent = item.querySelector(".name").textContent;
+      counter.textContent = (currentIndex + 1) + " / " + visibleItems.length;
+    }
+    function openLightbox(item) {
+      currentIndex = visibleItems.indexOf(item);
+      showImage();
+      lightbox.classList.add("open");
+      document.body.style.overflow = "hidden";
+    }
+    function closeLightbox() {
+      lightbox.classList.remove("open");
+      document.body.style.overflow = "";
+    }
+    function changeImage(step) {
+      currentIndex = (currentIndex + step + visibleItems.length) % visibleItems.length;
+      lightboxImg.classList.add("fade");
+      setTimeout(function () { showImage(); lightboxImg.classList.remove("fade"); }, 200);
+    }
+
+    items.forEach(function (item) {
+      item.addEventListener("click", function () { openLightbox(item); });
+      item.addEventListener("keydown", function (e) { if (e.key === "Enter") openLightbox(item); });
+    });
+    document.querySelector(".close").addEventListener("click", closeLightbox);
+    document.querySelector(".next").addEventListener("click", function () { changeImage(1); });
+    document.querySelector(".prev").addEventListener("click", function () { changeImage(-1); });
+    lightbox.addEventListener("click", function (e) { if (e.target === lightbox) closeLightbox(); });
+
+    document.addEventListener("keydown", function (e) {
+      if (!lightbox.classList.contains("open")) return;
+      if (e.key === "Escape") closeLightbox();
+      if (e.key === "ArrowRight") changeImage(1);
+      if (e.key === "ArrowLeft") changeImage(-1);
+    });
+
+    var startX = 0;
+    lightbox.addEventListener("touchstart", function (e) { startX = e.changedTouches[0].clientX; });
+    lightbox.addEventListener("touchend", function (e) {
+      var d = e.changedTouches[0].clientX - startX;
+      if (Math.abs(d) > 50) changeImage(d < 0 ? 1 : -1);
+    });
+
+    refresh();
+  </script>
+</body>
+</html>
